@@ -4,6 +4,10 @@ import { can } from '../shared/api';
 
 import { HomePage } from '../features/dashboard/HomePage';
 
+const PoliciesPage = lazy(() =>
+  import('../features/policies/PoliciesPage').then((module) => ({ default: module.PoliciesPage })),
+);
+
 const PeoplePage = lazy(() =>
   import('../features/employees/PeoplePage').then((module) => ({ default: module.PeoplePage })),
 );
@@ -149,6 +153,7 @@ export function WorkspaceRoutes({
               )
             }
           />
+          <Route path="/policies" element={<PoliciesPage session={session} />} />
           <Route path="/self-service" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

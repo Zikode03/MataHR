@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   CalendarDays,
   Clock3,
   FileClock,
@@ -98,6 +99,12 @@ export function useWorkspaceShell(controller: SessionController & { session: Ses
       label: manager ? 'Leave & approvals' : 'Leave management',
       icon: CalendarDays,
       show: can(session, 'Leave.Own') && (!admin || !!session.employeeId),
+    },
+    {
+      to: '/policies',
+      label: 'Company policies',
+      icon: BookOpen,
+      show: true,
     },
     {
       to: '/payroll',

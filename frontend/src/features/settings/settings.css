@@ -262,3 +262,51 @@
     gap: 12px;
   }
 }
+
+.settings-letterheads .letterhead-asset img {
+  display: block;
+  max-width: 100%;
+  max-height: 100px;
+  object-fit: contain;
+  object-position: left;
+  margin-bottom: 8px;
+}
+
+.letterhead-paper {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(100%, 360px);
+  aspect-ratio: 210 / 297;
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: white;
+  font-family: Georgia, serif;
+}
+
+.letterhead-paper header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 3px solid #485458;
+  padding-bottom: 8px;
+}
+
+.letterhead-paper footer {
+  padding: 8px 0 0;
+  border-top: 2px solid #485458;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.letterhead-paper img {
+  max-width: 100%;
+  max-height: 70px;
+  object-fit: contain;
+}
+
+.letterhead-paper .letterhead-logo {
+  max-width: 45px;
+}

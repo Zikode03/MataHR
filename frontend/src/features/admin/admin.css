@@ -100,7 +100,7 @@
   padding: 11px 20px;
   background: #fafbfc;
   border-top: 1px solid #edf0f4;
-  font-size: 12px;
+  font-size: var(--font-size-label);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -416,7 +416,7 @@
   border: 1px solid #e5e8ed;
   border-radius: 5px;
   color: #88919e;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   font-weight: 600;
 }
 .user-directory-head p {
@@ -507,7 +507,7 @@
   border-bottom: 1px solid #e9edf2;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  font-size: 12px;
+  font-size: var(--font-size-label);
   color: #919aa6;
   font-weight: 600;
   white-space: nowrap;
@@ -552,7 +552,7 @@
   margin-top: 5px;
 }
 .user-you {
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   border: 1px solid #e6e8ee;
   background: #fafbfc;
   border-radius: 4px;
@@ -898,7 +898,7 @@
 }
 .role-selector-caption {
   margin: 0 12px 5px;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   font-weight: 600;
   letter-spacing: 1px;
   color: #98a1ae;
@@ -960,7 +960,7 @@
   padding: 0 5px;
   border: 1px solid #e7e8ee;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   color: #949eac;
   background: #fff;
   margin-top: 4px;
@@ -987,7 +987,7 @@
 }
 .role-eyebrow {
   display: block;
-  font-size: 12px;
+  font-size: var(--font-size-label);
   letter-spacing: 1.1px;
   color: #a28b97;
   font-weight: 600;
@@ -1016,7 +1016,7 @@
   border: 1px solid #e9ebef;
   border-radius: 5px;
   color: #8da494;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   white-space: nowrap;
   margin-top: 3px;
 }
@@ -1090,7 +1090,7 @@
   color: #738096;
 }
 .role-permission-groups h3 > span {
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   font-weight: 500;
   color: #adb4bf;
 }
@@ -1180,7 +1180,7 @@
   border: 1px solid #e6e8ee;
   border-radius: 4px;
   color: #a4acb8;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   font-weight: 500;
 }
 .role-permission-row.protected {
@@ -1382,7 +1382,7 @@
   border-radius: 4px;
   background: #f8f0f4;
   color: #a5758b;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
 }
 .admin-attention-row {
   display: flex;
@@ -1459,22 +1459,6 @@
   outline: 2px solid #8e5069;
   outline-offset: 2px;
 }
-.user-refresh {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 42px;
-  padding: 0;
-  background: #fff;
-  border: 1px solid #dfe4eb;
-  border-radius: 6px;
-  color: #7e8b9e;
-}
-.user-refresh:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 .user-actions-popover {
   position: fixed;
   width: 245px;
@@ -1493,7 +1477,7 @@
   border-bottom: 1px solid #edf0f4;
   margin-bottom: 5px;
   color: #929cab;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   overflow-wrap: anywhere;
 }
 .user-actions-popover > button,
@@ -1531,7 +1515,7 @@
   padding: 9px 10px 3px;
   border-top: 1px solid #edf0f4;
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   color: #a3acb9;
   line-height: 1.6;
 }

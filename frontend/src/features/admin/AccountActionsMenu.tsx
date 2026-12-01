@@ -39,7 +39,7 @@ export function AccountActionsMenu({
                   <ShieldCheck size={16} />
                   Password & authentication
                 </Link>
-                <p>Your own access is protected.</p>
+                <p>You can’t deactivate your own account. Another administrator can do this.</p>
               </>
             ) : (
               <>

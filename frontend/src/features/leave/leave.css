@@ -1,0 +1,221 @@
+.leave-heading .primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.leave-request {
+  padding: 16px 0;
+  border-bottom: 1px solid #e7eaf0;
+}
+
+.leave-request p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.leave-request-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eef1f5;
+  color: #475264;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.leave-request-status[data-status='Approved'] {
+  background: #e8f3ec;
+  color: #2e6145;
+}
+
+.leave-request-status:is([data-status='Pending'], [data-status='Cancellation pending']) {
+  background: #faf0e1;
+  color: #765125;
+}
+
+.leave-request-stage {
+  margin-inline-start: 8px;
+  color: #586274;
+  font-size: 14px;
+}
+
+.leave-request-action {
+  margin-top: 10px;
+}
+
+.leave-request-action summary {
+  width: fit-content;
+  color: #843f43;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leave-employee-list > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.leave-employee-list > header h2 {
+  margin: 0;
+}
+
+.leave-employee-list > header input {
+  width: min(100%, 340px);
+}
+
+.leave-employee-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.leave-employee-detail {
+  container-type: inline-size;
+}
+
+.leave-employee-name {
+  margin: 0 0 16px;
+  font-size: clamp(21px, 2vw, 27px);
+}
+
+.leave-employee-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.leave-employee-layout > .card {
+  min-width: 0;
+  padding: 20px;
+}
+
+.leave-employee-layout h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.leave-application .app-form {
+  margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.leave-application .form-grid {
+  gap: 14px;
+}
+
+.leave-application-wide {
+  grid-column: 1 / -1;
+}
+
+.leave-application textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.leave-application small,
+.leave-balance-panel header span {
+  color: #586274;
+  font-size: 14px;
+}
+
+.leave-balance-panel header,
+.leave-balance-panel dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.leave-balance-panel dl {
+  margin-bottom: 0;
+}
+
+.leave-balance-panel dl > div {
+  padding: 12px 0;
+  border-top: 1px solid #e7eaf0;
+}
+
+.leave-balance-panel dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+@container (max-width: 660px) {
+  .leave-employee-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.leave-rule-panel > header,
+.leave-rule-editor > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.leave-rule-panel > header {
+  margin-bottom: 14px;
+}
+
+.leave-rule-panel :is(h2, h3) {
+  margin: 0;
+}
+
+.leave-rule-panel header p,
+.leave-rule-editor p {
+  margin: 6px 0 0;
+  color: #586274;
+}
+
+.leave-rule-panel td small {
+  display: block;
+  margin-top: 4px;
+  color: #586274;
+}
+
+.leave-rule-editor {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e7eaf0;
+}
+
+.leave-rule-options {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.leave-setup-action > summary {
+  color: #843f43;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.leave-calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.leave-calendar-controls label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.leave-calendar-controls :is(input, select),
+.leave-employee-list > header p {
+  margin: 0;
+}

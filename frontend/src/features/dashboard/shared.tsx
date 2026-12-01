@@ -14,6 +14,9 @@ export type DashboardSummary = {
   pendingAttendance: number;
   pendingTimeRequests: number;
   preparedPayrollInputs: number | null;
+  employerBenefitCosts: number | null;
+  exits: number;
+  employmentTypes: { name: string; count: number }[];
 };
 
 export function DashboardHeader({

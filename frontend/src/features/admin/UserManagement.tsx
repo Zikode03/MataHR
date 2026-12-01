@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Search, ShieldCheck } from 'lucide-react';
 import { type Session } from '../../shared/api';
 
 import { Loading } from '../../shared/ui';
@@ -92,16 +92,6 @@ export function UserManagement({ session }: { session: Session }) {
               Clear filters
             </button>
           )}
-          <button
-            className="user-refresh"
-            type="button"
-            aria-label="Refresh accounts"
-            title="Refresh accounts"
-            disabled={accounts.loading}
-            onClick={accounts.reload}
-          >
-            <RefreshCw size={17} />
-          </button>
         </div>
         {total > 25 && (
           <p className="user-filter-scope">

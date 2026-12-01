@@ -67,17 +67,19 @@ export function TextField({
   type = 'text',
   required = true,
   value,
+  readOnly = false,
 }: {
   label: string;
   name: string;
   type?: string;
   required?: boolean;
   value?: string | number;
+  readOnly?: boolean;
 }) {
   return (
     <label>
       {label}
-      <input name={name} type={type} required={required} defaultValue={value} />
+      <input name={name} type={type} required={required} defaultValue={value} readOnly={readOnly} />
     </label>
   );
 }

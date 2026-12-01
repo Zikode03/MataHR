@@ -185,8 +185,7 @@ export function OrganisationChart({
               <p className="org-chart-all-placed">All current employees are placed.</p>
             )}
             <p className="admin-caption">
-              Exited employees and future starters are excluded. Saved changes remain available
-              during this demo session and reset on reload.
+              This list shows current employees who still need a position on the chart.
             </p>
           </section>
         </div>

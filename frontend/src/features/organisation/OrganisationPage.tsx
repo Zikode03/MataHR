@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Building2, BriefcaseBusiness, Layers, Network, Plus } from 'lucide-react';
+import './organisation-directory.css';
 import { OrganisationChart } from './OrganisationChart';
 import type { ChartRecord, Org } from './types';
 
@@ -28,7 +30,11 @@ function adapt(source: Structure): Org {
     }
   }
   return {
-    branches: source.branches.map((b) => ({ ...b, address: '' })),
+    branches: source.branches.map(({ id, name, location }) => ({
+      id,
+      name,
+      address: location ?? '',
+    })),
     departments: source.departments.map((d) => ({ id: d.id, name: d.name, branch: d.branchId })),
     positions: source.positions.map((p) => ({
       id: p.id,
@@ -139,17 +145,21 @@ export function OrganisationPage({ session }: { session: Session }) {
         </p>
       )}
       {write && (
-        <div className="life-nav">
-          {(['chart', 'branches', 'departments', 'positions'] as const).map((item) => (
-            <button
-              className={tab === item ? 'active' : ''}
-              key={item}
-              onClick={() => setTab(item)}
-            >
-              {item[0].toUpperCase() + item.slice(1)}
+        <nav className="organisation-section-nav" aria-label="Organisation sections">
+          {(
+            [
+              { id: 'branches', label: 'Branches', icon: Building2 },
+              { id: 'departments', label: 'Departments', icon: Layers },
+              { id: 'positions', label: 'Positions', icon: BriefcaseBusiness },
+              { id: 'chart', label: 'Organisation chart', icon: Network },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>
+              <Icon size={17} aria-hidden="true" />
+              {label}
             </button>
           ))}
-        </div>
+        </nav>
       )}
       {query.data && org && (
         <>
@@ -172,59 +182,202 @@ export function OrganisationPage({ session }: { session: Session }) {
                 <ReadOnlyTree structure={query.data} />
               )}
             </section>
-          ) : (
-            <section className="card">
-              <h2>{tab[0].toUpperCase() + tab.slice(1)}</h2>
-              <div className="app-list">
-                {query.data[tab as 'branches' | 'departments' | 'positions'].map((item) => (
-                  <div key={item.id}>{item.name}</div>
-                ))}
-              </div>
-              <ActionForm
-                key={tab}
-                title={
-                  'Add ' +
-                  {
-                    chart: 'chart',
-                    branches: 'branch',
-                    departments: 'department',
-                    positions: 'position',
-                  }[tab]
-                }
-                onSave={async (data) => {
-                  await api('/organisation/' + tab, 'POST', {
-                    name: field(data, 'name'),
-                    ...(tab === 'departments'
-                      ? { branchId: field(data, 'parent') }
-                      : tab === 'positions'
-                        ? { departmentId: field(data, 'parent') }
-                        : {}),
-                  });
-                  query.reload();
-                }}
-              >
-                <TextField name="name" label="Name" />
-                {tab !== 'branches' && (
-                  <label>
-                    {tab === 'departments' ? 'Branch' : 'Department'}
-                    <select required name="parent">
-                      <option value="">Choose…</option>
-                      {(tab === 'departments' ? query.data.branches : query.data.departments).map(
-                        (item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  </label>
-                )}
-              </ActionForm>
-            </section>
-          )}
+          ) : tab !== 'chart' ? (
+            <OrganisationDirectory
+              key={tab}
+              tab={tab}
+              structure={query.data}
+              reload={query.reload}
+            />
+          ) : null}
         </>
       )}
     </>
+  );
+}
+
+const directorySections = {
+  branches: { heading: 'Branches', item: 'branch', icon: Building2 },
+  departments: { heading: 'Departments', item: 'department', icon: Layers },
+  positions: { heading: 'Positions', item: 'position', icon: BriefcaseBusiness },
+} as const;
+
+function OrganisationDirectory({
+  tab,
+  structure,
+  reload,
+}: {
+  tab: keyof typeof directorySections;
+  structure: Structure;
+  reload: () => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [unfilledOnly, setUnfilledOnly] = useState(false);
+  const { heading, item, icon: Icon } = directorySections[tab];
+  const branches = new Map(structure.branches.map((branch) => [branch.id, branch.name]));
+  const departments = new Map(
+    structure.departments.map((department) => [department.id, department]),
+  );
+  const parents = tab === 'departments' ? structure.branches : structure.departments;
+  const needsParent = tab !== 'branches';
+  const parentLabel = tab === 'departments' ? 'Branch' : 'Department';
+  const parentMissing = needsParent && !parents.length;
+  // A position may have several active employees assigned to it.
+  const assignments = new Map<string, number>();
+  for (const employee of structure.employees) {
+    if (employee.active && employee.positionId) {
+      assignments.set(employee.positionId, (assignments.get(employee.positionId) ?? 0) + 1);
+    }
+  }
+  const rows = structure[tab]
+    .filter((row) => tab !== 'positions' || !unfilledOnly || !assignments.has(row.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return (
+    <section className="organisation-directory" aria-label={heading}>
+      <header>
+        <h2>
+          {heading} <small>{structure[tab].length}</small>
+        </h2>
+        <button
+          className={adding ? 'secondary' : 'primary'}
+          type="button"
+          aria-expanded={adding}
+          disabled={parentMissing}
+          onClick={() => {
+            setNotice('');
+            setAdding(!adding);
+          }}
+        >
+          {!adding && <Plus size={16} aria-hidden="true" />}
+          {adding ? 'Cancel' : 'Add ' + item}
+        </button>
+      </header>
+      {tab === 'positions' && structure.positions.length > 0 && (
+        <label className="organisation-directory-filter">
+          <input
+            type="checkbox"
+            checked={unfilledOnly}
+            onChange={(event) => setUnfilledOnly(event.target.checked)}
+          />
+          Show unfilled positions only
+        </label>
+      )}
+      {parentMissing && (
+        <p className="organisation-directory-note">
+          Create a {parentLabel.toLowerCase()} before adding a {item}.
+        </p>
+      )}
+      {notice && (
+        <p className="organisation-directory-note" role="status">
+          {notice}
+        </p>
+      )}
+      {adding && !parentMissing && (
+        <div className="organisation-directory-editor">
+          <ActionForm
+            submit={'Save ' + item}
+            onSave={async (data) => {
+              const location = field(data, 'location');
+              if (tab === 'branches' && !location) throw Error('Enter the branch location.');
+              await api('/organisation/' + tab, 'POST', {
+                name: field(data, 'name'),
+                ...(tab === 'branches' ? { location } : {}),
+                ...(tab === 'departments' ? { branchId: field(data, 'parent') } : {}),
+                ...(tab === 'positions' ? { departmentId: field(data, 'parent') } : {}),
+              });
+              setNotice(item[0].toUpperCase() + item.slice(1) + ' added.');
+              setAdding(false);
+              reload();
+            }}
+          >
+            <TextField name="name" label={item[0].toUpperCase() + item.slice(1) + ' name'} />
+            {tab === 'branches' && (
+              <label>
+                Location
+                <input
+                  name="location"
+                  required
+                  maxLength={250}
+                  placeholder="Street address or city and province"
+                />
+              </label>
+            )}
+            {needsParent && (
+              <label>
+                {parentLabel}
+                <select name="parent" required defaultValue="">
+                  <option value="" disabled>
+                    Choose a {parentLabel.toLowerCase()}
+                  </option>
+                  {parents.map((parent) => (
+                    <option value={parent.id} key={parent.id}>
+                      {parent.name}
+                      {'branchId' in parent &&
+                      typeof parent.branchId === 'string' &&
+                      branches.has(parent.branchId)
+                        ? ' · ' + branches.get(parent.branchId)
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </ActionForm>
+        </div>
+      )}
+      {rows.length ? (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                {tab === 'branches' && <th scope="col">Location</th>}
+                {tab === 'positions' && <th scope="col">Department</th>}
+                {needsParent && <th scope="col">Branch</th>}
+                {tab === 'positions' && <th scope="col">Active assignments</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const department =
+                  'departmentId' in row ? departments.get(row.departmentId) : undefined;
+                const branchId = 'branchId' in row ? row.branchId : department?.branchId;
+                return (
+                  <tr key={row.id}>
+                    <td>
+                      <span className="organisation-directory-name">
+                        <Icon size={18} aria-hidden="true" />
+                        {row.name}
+                      </span>
+                    </td>
+                    {tab === 'branches' && (
+                      <td>
+                        {'location' in row
+                          ? row.location || 'Location not recorded'
+                          : 'Location not recorded'}
+                      </td>
+                    )}
+                    {tab === 'positions' && <td>{department?.name ?? 'Unavailable'}</td>}
+                    {needsParent && (
+                      <td>
+                        {branchId ? (branches.get(branchId) ?? 'Unavailable') : 'Unavailable'}
+                      </td>
+                    )}
+                    {tab === 'positions' && <td>{assignments.get(row.id) ?? 'Unfilled'}</td>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="organisation-directory-empty">
+          <Empty>{unfilledOnly ? 'No unfilled positions.' : 'No ' + tab + ' yet.'}</Empty>
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -1,0 +1,50 @@
+.payroll-period {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.payroll-period input {
+  margin: 0;
+}
+
+.payroll-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.payroll-stages li {
+  display: flex;
+  flex: 1 1 155px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-weight: 600;
+}
+
+.payroll-stages li[aria-current='step'] {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #faf3f4;
+}
+
+.payroll-stages li[data-complete='true'] {
+  color: #2e6145;
+}
+
+.payroll-stages li > span {
+  display: grid;
+  min-width: 23px;
+  min-height: 23px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef0f3;
+  font-size: var(--font-size-label);
+}

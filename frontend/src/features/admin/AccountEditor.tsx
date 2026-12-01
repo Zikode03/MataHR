@@ -96,6 +96,20 @@ export function AccountEditor({
                   title={selected ? 'Edit ' + selected.email : 'Create account'}
                   submit={selected ? 'Save changes' : 'Create user'}
                   onSave={async (data) => {
+                    const password = String(data.get('password') ?? '');
+                    // Match Identity's character rules so administrators can correct the password before sending it.
+                    if (
+                      !selected &&
+                      (password.length < 6 ||
+                        !/[A-Z]/.test(password) ||
+                        !/[a-z]/.test(password) ||
+                        !/[0-9]/.test(password) ||
+                        !/[^A-Za-z0-9]/.test(password))
+                    ) {
+                      throw Error(
+                        'Use at least 6 characters with an uppercase letter, a lowercase letter, a number and a symbol.',
+                      );
+                    }
                     const assigned = data.getAll('roles');
                     if (assigned.length === 0) throw Error('Assign at least one role.');
                     const employeeId = optional(data, 'employeeId');
@@ -118,7 +132,7 @@ export function AccountEditor({
                             }
                           : {
                               email: field(data, 'email'),
-                              password: String(data.get('password') ?? ''),
+                              password,
                             }),
                       },
                     );
@@ -157,11 +171,11 @@ export function AccountEditor({
                         <input
                           name="password"
                           type="password"
-                          minLength={6}
+                          aria-describedby="initial-password-requirements"
                           autoComplete="new-password"
                           required
                         />
-                        <small>
+                        <small id="initial-password-requirements">
                           6+ characters, including uppercase, lowercase, a number and a symbol.
                         </small>
                       </label>

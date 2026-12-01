@@ -1,0 +1,169 @@
+.company-policy-heading button,
+.company-policy-back,
+.company-policy-reader button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-policy-back {
+  margin-bottom: 14px;
+}
+
+.company-policy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.company-policy-list li + li {
+  border-top: 1px solid #e6e9ee;
+}
+
+.company-policy-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.company-policy-list button:hover {
+  background: #f7f4f5;
+}
+
+.company-policy-list small {
+  display: block;
+  margin-top: 4px;
+  color: #586274;
+}
+
+.company-policy-status {
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f3e9ed;
+  color: #803747;
+  font-size: 14px;
+}
+
+.company-policy-status[data-acknowledged='true'] {
+  background: #e8f3ec;
+  color: #2e6145;
+}
+
+.company-policy-reader,
+.company-policy-editor {
+  max-width: 880px;
+}
+
+.company-policy-reader > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.company-policy-reader h2 {
+  margin-top: 0;
+}
+
+.company-policy-body {
+  max-width: 72ch;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.company-policy-editor .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.company-policy-editor textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.company-policy-heading h1 {
+  margin: 0;
+}
+
+.company-policy-heading p {
+  margin: 6px 0 0;
+  color: #586274;
+}
+
+.company-policy-library {
+  overflow: hidden;
+  border: 1px solid #dce1e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.company-policy-library > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e6e9ee;
+}
+
+.company-policy-library > header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.company-policy-library > header span,
+.company-policy-library-state p {
+  color: #586274;
+  font-size: 14px;
+}
+
+.company-policy-library-state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.company-policy-library-state :is(h3, p) {
+  margin: 0;
+}
+
+.company-policy-file-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 8px;
+  background: #f3e9ed;
+  color: #803747;
+}
+
+.company-policy-library-state .company-policy-file-icon {
+  width: 48px;
+  height: 48px;
+}
+
+.company-policy-list button .company-policy-row-title {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.company-policy-library > :is(.form-actions, [role='status']) {
+  margin: 0;
+  padding: 14px 20px;
+}

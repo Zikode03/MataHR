@@ -1,0 +1,465 @@
+.employee-directory {
+  display: grid;
+  gap: 20px;
+}
+
+.employee-directory-heading,
+.employee-directory-toolbar,
+.employee-directory-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.employee-directory-heading h1 {
+  margin: 0;
+}
+
+.employee-directory :is(.primary, .secondary),
+.employee-directory-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.employee-directory-panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dce1e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.employee-directory-toolbar,
+.employee-directory-pagination {
+  padding: 14px 18px;
+}
+
+.employee-directory-toolbar + :is(p, .notice) {
+  margin: 16px 18px;
+}
+
+.employee-directory-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 390px);
+  padding: 0 10px;
+  border: 1px solid #dce1e8;
+  border-radius: 8px;
+  color: #586274;
+}
+
+.employee-directory-search:focus-within {
+  outline: 2px solid #843f43;
+  outline-offset: 2px;
+}
+
+.employee-directory-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+  background: transparent;
+}
+
+.employee-directory-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.employee-directory-search button,
+.employee-directory-person {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.employee-directory-search button {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+
+.employee-directory-count,
+.employee-directory-pagination,
+.employee-directory-person small,
+.employee-directory-exit {
+  color: #586274;
+  font-size: 14px;
+}
+
+.employee-directory-panel table {
+  width: 100%;
+  min-width: 580px;
+  margin: 0;
+}
+
+.employee-directory-panel :is(th, td) {
+  padding: 10px 18px;
+  text-align: left;
+}
+
+.employee-directory-panel td {
+  overflow-wrap: anywhere;
+}
+
+.employee-directory-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+  text-align: left;
+}
+
+.employee-directory-person:hover strong {
+  text-decoration: underline;
+}
+
+.employee-directory-person small,
+.employee-directory-exit {
+  display: block;
+  margin-top: 3px;
+}
+
+.employee-directory-avatar,
+.employee-directory-empty > span {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #f3e9ec;
+  color: #843f43;
+  font-weight: 600;
+}
+
+.employee-directory-avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 14px;
+}
+
+.employee-directory-contract {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f0f2f5;
+  font-size: 14px;
+}
+
+.employee-directory-pagination {
+  border-top: 1px solid #e9ecf0;
+}
+
+.employee-directory-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.employee-directory-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 38px 18px 42px;
+  border-top: 1px solid #e9ecf0;
+  text-align: center;
+}
+
+.employee-directory-empty > span {
+  width: 48px;
+  height: 48px;
+}
+
+.employee-directory-empty h2,
+.employee-directory-empty p {
+  margin: 0;
+}
+
+.employee-directory-empty h2 {
+  font-size: 18px;
+}
+
+.employee-directory-back {
+  margin-bottom: 16px;
+}
+
+.employee-record-header,
+.employee-record-identity,
+.employee-record-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-record-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 18px 22px;
+  border: 1px solid #dce1e8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.employee-record-identity .employee-directory-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+.employee-record-name {
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.employee-record-name h1 {
+  margin: 0;
+  font-size: clamp(23px, 2.5vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.employee-record-identity p {
+  margin: 5px 0 0;
+  color: #586274;
+  font-size: 14px;
+}
+
+.employee-record-status {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #f0f2f5;
+  color: #475264;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.employee-record-status[data-active='true'] {
+  background: #e8f3ec;
+  color: #2e6145;
+}
+
+.employee-record-overview h2 {
+  margin: 0 0 16px;
+}
+
+.employee-record-overview dd {
+  overflow-wrap: anywhere;
+}
+
+.employee-record-header + .card {
+  margin-top: 16px;
+}
+
+.employee-contract-entry,
+.employee-contract-create {
+  padding: 16px 0;
+  border-top: 1px solid #dce1e8;
+}
+
+.employee-contract-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.employee-contracts p {
+  margin: 8px 0;
+  color: #586274;
+}
+
+.employee-contracts summary {
+  width: fit-content;
+  padding: 6px 0;
+  color: #843f43;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.employee-contract-create {
+  padding-bottom: 0;
+}
+
+/* The letter editor uses one reading column and a full-width document in preview mode. */
+.employee-contract-create > summary,
+.employee-contract-letter > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  list-style: none;
+}
+
+.employee-contract-create > summary::-webkit-details-marker,
+.employee-contract-letter > summary::-webkit-details-marker {
+  display: none;
+}
+
+.employee-contract-create:not([open]) > summary {
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.employee-contract-form-title {
+  margin: 16px 0 0;
+}
+
+.employee-contract-create > .app-form {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 12px;
+}
+
+.employee-contract-create > .app-form .form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+}
+
+.employee-contract-letter {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.employee-contract-letter > summary {
+  width: 100%;
+  padding: 14px 0;
+  color: var(--ink);
+}
+
+.employee-letter-workspace > form {
+  max-width: 900px;
+  margin: 0;
+}
+
+.employee-letter-fields {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 10px 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.employee-letter-fields legend {
+  padding: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.employee-letter-fields .form-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px 16px;
+}
+
+.employee-letter-fields :is(input, textarea) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.employee-letter-wide {
+  grid-column: 1 / -1;
+}
+
+.employee-letter-preview {
+  background: #eef0f2;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.employee-letter-preview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.employee-letter-preview-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.employee-letter-preview > p {
+  margin: 10px 14px 0;
+}
+
+.employee-letter-preview iframe {
+  display: block;
+  width: 100%;
+  height: min(75vh, 850px);
+  min-height: 460px;
+  border: 0;
+}
+
+.employee-letter-fields {
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.employee-letter-fields legend {
+  padding: 0 6px;
+  color: var(--brand);
+}
+
+.employee-letter-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  background: #f4f6f8;
+  border-radius: 6px;
+}
+
+.employee-letter-context span {
+  color: var(--muted);
+}
+
+.employee-signature > p {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.employee-signature-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.employee-signature-options button {
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ink);
+}
+
+.employee-signature-options button[aria-pressed='true'] {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: #f8eef0;
+}
+
+.employee-signature canvas {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  margin: 0 0 8px;
+  background: #f7f8fa;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}

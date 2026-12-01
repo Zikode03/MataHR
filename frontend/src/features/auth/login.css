@@ -200,7 +200,7 @@
     font-size: 32px;
   }
   .login-privacy-prompt {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-height: 720px) and (min-width: 761px) {
@@ -250,7 +250,7 @@
     margin-bottom: 10px;
   }
   .login-feedback {
-    font-size: 7px;
+    font-size: var(--font-size-ui);
     min-height: 23px;
   }
 }
@@ -289,7 +289,7 @@
 }
 .login-brand small {
   color: #c4bcc7;
-  font-size: 7px;
+  font-size: var(--font-size-label);
   letter-spacing: 2.3px;
 }
 .login-brand-content {
@@ -301,7 +301,7 @@
   align-items: center;
   gap: 13px;
   color: #c3c2cb;
-  font-size: 8px;
+  font-size: var(--font-size-label);
   letter-spacing: 2px;
   margin-bottom: 23px;
 }
@@ -325,7 +325,7 @@
   font-weight: 600;
 }
 .login-brand-content > p {
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   color: #b9bdc6;
   line-height: 1.95;
 }
@@ -356,14 +356,14 @@
 }
 .login-brand-features strong {
   display: block;
-  font-size: 11px;
+  font-size: var(--font-size-ui);
   line-height: 1.7;
   font-weight: 600;
   color: #edeaf0;
 }
 .login-brand-features small {
   display: block;
-  font-size: 9px;
+  font-size: var(--font-size-ui);
   line-height: 1.8;
   margin-top: 3px;
   color: #a9a7b4;
@@ -375,12 +375,12 @@
   gap: 15px;
   border-top: 1px solid #d0cad31f;
   padding-top: 15px;
-  font-size: 8px;
+  font-size: var(--font-size-label);
   color: #92929f;
   line-height: 1.8;
 }
 .login-brand-company {
-  font-size: 8px;
+  font-size: var(--font-size-label);
   color: #92929f;
 }
 .login-form-wrap h2 {
@@ -408,7 +408,7 @@
     font-size: 14px;
   }
   .login-eyebrow {
-    font-size: 9px;
+    font-size: var(--font-size-label);
   }
   .login-brand-features {
     margin-top: 34px;
@@ -419,13 +419,13 @@
     height: 42px;
   }
   .login-brand-features strong {
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
   .login-brand-features small {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
   }
   .login-feedback {
-    font-size: 9px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-width: 1100px) {
@@ -437,14 +437,14 @@
     letter-spacing: -1.6px;
   }
   .login-brand-content > p {
-    font-size: 11px;
+    font-size: var(--font-size-ui);
   }
   .login-brand-features {
     gap: 15px;
     margin-top: 24px;
   }
   .login-brand-features small {
-    font-size: 8px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-height: 720px) and (min-width: 761px) {
@@ -460,7 +460,7 @@
     margin-bottom: 18px;
   }
   .login-eyebrow {
-    font-size: 7px;
+    font-size: var(--font-size-label);
     margin-bottom: 18px;
   }
   .login-brand-features {
@@ -476,10 +476,10 @@
     height: 18px;
   }
   .login-brand-features strong {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
   }
   .login-brand-features small {
-    font-size: 8px;
+    font-size: var(--font-size-ui);
   }
   .login-form-panel {
     padding: 19px 32px 15px;
@@ -514,7 +514,7 @@
     font-size: 22px;
   }
   .login-brand small {
-    font-size: 5px;
+    font-size: var(--font-size-label);
     margin-top: 4px;
   }
 }
@@ -576,13 +576,13 @@
 }
 .login-form-wrap form > label,
 .login-password-label > label {
-  font-size: 13px;
+  font-size: var(--font-size-ui);
   font-weight: 600;
   color: #42414f;
   margin-bottom: 10px;
 }
 .login-password-label > button {
-  font-size: 12px;
+  font-size: var(--font-size-ui);
   color: #9c1c44;
   font-weight: 500;
 }
@@ -607,7 +607,7 @@
   color: #454355;
 }
 .login-input > input::placeholder {
-  font-size: 13px;
+  font-size: var(--font-size-ui);
   color: #b7b7c2;
 }
 .login-password-toggle {
@@ -637,28 +637,28 @@
   border-color: #801937;
 }
 .login-privacy-prompt {
-  font-size: 10px;
+  font-size: var(--font-size-ui);
   line-height: 1.7;
   margin-top: 12px;
 }
 .login-feedback {
-  font-size: 8px;
+  font-size: var(--font-size-ui);
   line-height: 1.6;
   min-height: 16px;
   margin-top: 5px;
 }
 .login-inline-feedback {
-  font-size: 10px;
+  font-size: var(--font-size-ui);
   color: #965875;
 }
 .login-access-note {
-  font-size: 10px;
+  font-size: var(--font-size-ui);
   line-height: 1.7;
   color: #968b9f;
   margin-top: 22px;
 }
 .login-bottomline {
-  font-size: 9px;
+  font-size: var(--font-size-label);
   color: #a69bae;
   padding-top: 15px;
 }
@@ -688,10 +688,10 @@
     font-size: 15px;
   }
   .login-access-note {
-    font-size: 11px;
+    font-size: var(--font-size-ui);
   }
   .login-bottomline {
-    font-size: 10px;
+    font-size: var(--font-size-label);
   }
 }
 @media (max-width: 1100px) {
@@ -706,7 +706,7 @@
   }
   .login-form-wrap form > label,
   .login-password-label > label {
-    font-size: 12px;
+    font-size: var(--font-size-ui);
   }
   .login-input {
     min-height: 43px;
@@ -715,14 +715,14 @@
   }
   .login-input > input {
     min-height: 41px;
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
   .login-submit {
     min-height: 43px;
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
   .login-bottomline {
-    font-size: 7px;
+    font-size: var(--font-size-label);
   }
   .login-form-panel:before {
     width: 170px;
@@ -743,11 +743,11 @@
   }
   .login-form-wrap form > label,
   .login-password-label > label {
-    font-size: 11px;
+    font-size: var(--font-size-ui);
     margin-bottom: 8px;
   }
   .login-password-label > button {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
   }
   .login-input {
     min-height: 39px;
@@ -755,26 +755,26 @@
   }
   .login-input > input {
     min-height: 37px;
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
   .login-submit {
     min-height: 40px;
-    font-size: 13px;
+    font-size: var(--font-size-ui);
   }
   .login-privacy-prompt {
-    font-size: 8px;
+    font-size: var(--font-size-ui);
     margin-top: 10px;
   }
   .login-feedback {
-    font-size: 7px;
+    font-size: var(--font-size-ui);
     min-height: 15px;
   }
   .login-access-note {
-    font-size: 8px;
+    font-size: var(--font-size-ui);
     margin-top: 15px;
   }
   .login-bottomline {
-    font-size: 7px;
+    font-size: var(--font-size-label);
   }
   .login-form-panel:before {
     width: 170px;
@@ -797,7 +797,7 @@
   }
   .login-form-wrap form > label,
   .login-password-label > label {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
     margin-bottom: 6px;
   }
   .login-input {
@@ -809,15 +809,15 @@
   }
   .login-submit {
     min-height: 35px;
-    font-size: 12px;
+    font-size: var(--font-size-ui);
   }
   .login-privacy-prompt {
-    font-size: 7px;
+    font-size: var(--font-size-ui);
     margin-top: 8px;
   }
   .login-feedback {
     min-height: 14px;
-    font-size: 7px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-width: 760px) {
@@ -841,10 +841,10 @@
     opacity: 0.25;
   }
   .login-bottomline {
-    font-size: 7px;
+    font-size: var(--font-size-label);
   }
   .login-access-note {
-    font-size: 9px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-width: 760px) and (max-height: 680px) {
@@ -856,7 +856,7 @@
   }
   .login-form-wrap form > label,
   .login-password-label > label {
-    font-size: 11px;
+    font-size: var(--font-size-ui);
     margin-bottom: 8px;
   }
   .login-input {
@@ -868,19 +868,19 @@
   }
   .login-submit {
     min-height: 37px;
-    font-size: 12px;
+    font-size: var(--font-size-ui);
   }
   .login-privacy-prompt {
-    font-size: 8px;
+    font-size: var(--font-size-ui);
     margin-top: 9px;
   }
   .login-feedback {
-    font-size: 7px;
+    font-size: var(--font-size-ui);
     min-height: 16px;
   }
   .login-access-note {
     margin-top: 14px;
-    font-size: 8px;
+    font-size: var(--font-size-ui);
   }
 }
 @media (max-width: 760px) and (max-height: 540px) {
@@ -903,7 +903,7 @@
     min-height: 35px;
   }
   .login-privacy-prompt {
-    font-size: 7px;
+    font-size: var(--font-size-ui);
     margin-top: 8px;
   }
   .login-form-panel:before {
@@ -920,7 +920,7 @@
   }
   .login-form-wrap form > label,
   .login-password-label > label {
-    font-size: 10px;
+    font-size: var(--font-size-ui);
     margin-bottom: 5px;
   }
   .login-input {
@@ -1072,7 +1072,7 @@
   max-width: 456px;
   margin: 0 auto;
   padding: 0;
-  font-size: 12px;
+  font-size: var(--font-size-label);
   color: #77808d;
 }
 .login-refined button:focus-visible {

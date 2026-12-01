@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
-import {api,useApi,can,message,periodQuery,today,type Session,type Page} from '../../shared/api';
-import type {Employee} from '../employees/types';
-import type {Location,WorkSession} from './types';
+import { useSearchParams } from 'react-router-dom';
+import { CalendarDays, ClipboardList, Clock3, ListChecks, MapPin } from 'lucide-react';
+import {
+  api,
+  useApi,
+  can,
+  message,
+  periodQuery,
+  today,
+  type Session,
+  type Page,
+} from '../../shared/api';
+import type { Employee } from '../employees/types';
+import type { Location, WorkSession } from './types';
 
 import { ActionForm, field, number, optional, TextField, Loading, Empty } from '../../shared/ui';
 type Request = {
@@ -22,7 +33,26 @@ type Schedule = {
   end: string;
   graceMinutes: number;
 };
+type RegisterSection = 'daily' | 'records' | 'requests' | 'personal' | 'setup';
+
+const registerSections = [
+  { id: 'daily', label: 'Daily roster', icon: CalendarDays },
+  { id: 'records', label: 'Attendance records', icon: ClipboardList },
+  { id: 'requests', label: 'Corrections & overtime', icon: ListChecks },
+  { id: 'personal', label: 'My clock', icon: Clock3 },
+  { id: 'setup', label: 'Locations & schedules', icon: MapPin },
+] as const;
+
 export function AttendancePage({ session }: { session: Session }) {
+  const canReview = can(session, 'Attendance.Review');
+  const canConfigure = can(session, 'Attendance.Configure');
+  const staffWorkspace = canReview || canConfigure;
+  const [params] = useSearchParams();
+  const [section, setSection] = useState<RegisterSection>(() => {
+    const requested = params.get('view');
+    if (staffWorkspace && (requested === 'records' || requested === 'requests')) return requested;
+    return canReview ? 'daily' : 'records';
+  });
   const [range, setRange] = useState({ from: today().slice(0, 7) + '-01', to: today() }),
     [location, setLocation] = useState(''),
     [code, setCode] = useState(''),
@@ -46,10 +76,32 @@ export function AttendancePage({ session }: { session: Session }) {
     );
   const current = useApi<WorkSession>(session.employeeId ? '/attendance/current' : null);
   const own = current.data;
+  const showClock = !staffWorkspace || section === 'personal';
+  const sections = registerSections.filter(({ id }) =>
+    id === 'daily'
+      ? canReview
+      : id === 'setup'
+        ? canConfigure
+        : id === 'personal'
+          ? !!session.employeeId
+          : true,
+  );
+
+  function openSection(next: RegisterSection) {
+    // Stop issuing codes when the authorised operator leaves the office display.
+    if (section === 'setup' && next !== 'setup') {
+      setAutoRotate(false);
+      setSiteCode(null);
+    }
+    setFeedback('');
+    setSection(next);
+  }
   useEffect(() => {
+    if (!showClock && !siteCode) return;
+    setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [showClock, siteCode]);
   useEffect(() => {
     if (!autoRotate || !displaySite) return;
     const controller = new AbortController();
@@ -146,120 +198,138 @@ export function AttendancePage({ session }: { session: Session }) {
     people.data?.items.find((p) => p.id === id)?.name ?? (id === session.employeeId ? 'You' : id);
   return (
     <>
-      <div className="page-head">
-        <div>
-          <div className="eyebrow">DAILY WORKSPACE / DIGITAL REGISTER</div>
-          <h1>Digital register</h1>
-          <p>Record your working day and review attendance exceptions.</p>
-        </div>
-      </div>
-      <section className="card app-clock">
-        <span className="eyebrow">{today()}</span>
-        <h2>{own ? 'You’re clocked in' : 'Start your working day'}</h2>
-        <strong className="app-clock-time">
-          {own
-            ? new Date(Math.max(0, now - Date.parse(own.start))).toISOString().slice(11, 19)
-            : new Intl.DateTimeFormat('en-ZA', {
-                timeZone: 'Africa/Johannesburg',
-                timeStyle: 'short',
-              }).format(now)}
-        </strong>
-        {own ? (
-          <>
-            <p>
-              Started {new Date(own.start).toLocaleTimeString()} · {own.evidence}
-            </p>
-            {own.exceptionReason && <p>{own.exceptionReason}</p>}
-          </>
-        ) : (
-          <div className="app-clock-fields">
-            <label>
-              Work location
-              <select
-                value={location}
-                onChange={(e) => {
-                  setLocation(e.target.value);
-                  setCode('');
-                }}
-              >
-                <option value="">Choose location</option>
-                {locations.data?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} · {s.kind}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="app-check">
-              <input
-                type="checkbox"
-                checked={exception}
-                onChange={(e) => setException(e.target.checked)}
-              />
-              Request an attendance exception
-            </label>
-            {exception ? (
+      <header className="page-head">
+        <h1>Digital register</h1>
+      </header>
+      {staffWorkspace && (
+        <nav className="app-section-nav" aria-label="Digital register sections">
+          {sections.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={section === id}
+              onClick={() => openSection(id)}
+            >
+              <Icon size={17} aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </nav>
+      )}
+      {canReview && section === 'daily' && <DailyRegister />}
+      {showClock && (
+        <section className="card app-clock">
+          <span className="eyebrow">{today()}</span>
+          <h2>{own ? 'You’re clocked in' : 'Start your working day'}</h2>
+          <strong className="app-clock-time">
+            {own
+              ? new Date(Math.max(0, now - Date.parse(own.start))).toISOString().slice(11, 19)
+              : new Intl.DateTimeFormat('en-ZA', {
+                  timeZone: 'Africa/Johannesburg',
+                  timeStyle: 'short',
+                }).format(now)}
+          </strong>
+          {own ? (
+            <>
+              <p>
+                Started {new Date(own.start).toLocaleTimeString()} · {own.evidence}
+              </p>
+              {own.exceptionReason && <p>{own.exceptionReason}</p>}
+            </>
+          ) : (
+            <div className="app-clock-fields">
               <label>
-                Reason for review
-                <textarea
-                  required
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  placeholder="Explain remote work, location access problems or another exception."
-                />
+                Work location
+                <select
+                  value={location}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setCode('');
+                  }}
+                >
+                  <option value="">Choose location</option>
+                  {locations.data?.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} · {s.kind}
+                    </option>
+                  ))}
+                </select>
               </label>
-            ) : location &&
-              !['Remote', 'Business travel'].includes(
-                locations.data?.find((s) => s.id === location)?.kind ?? '',
-              ) ? (
-              <>
+              <label className="app-check">
+                <input
+                  type="checkbox"
+                  checked={exception}
+                  onChange={(e) => setException(e.target.checked)}
+                />
+                Request an attendance exception
+              </label>
+              {exception ? (
                 <label>
-                  Current on-site code
-                  <input
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={8}
+                  Reason for review
+                  <textarea
+                    required
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    placeholder="Explain remote work, location access problems or another exception."
                   />
                 </label>
-                <small>
-                  This checks your location at clock-in; it does not prove continuous presence. Your
-                  device location must be accurate to 50 metres and fully inside HR’s configured
-                  workplace boundary.
-                </small>
-              </>
-            ) : (
-              <p>Remote attendance is unverified until independently reviewed.</p>
-            )}
-          </div>
-        )}
-        <button
-          className="primary"
-          disabled={busy || current.loading || !session.employeeId || (!own && !location)}
-          onClick={clock}
-        >
-          {busy ? 'Recording…' : own ? 'Clock out' : 'Clock in'}
-        </button>
-        {!session.employeeId && (
-          <p>Ask an administrator to link your account to an employee record.</p>
-        )}
-        {feedback && <p role="status">{feedback}</p>}
-        <Loading
-          error={locations.error || current.error}
-          loading={locations.loading || current.loading}
-        />
-      </section>
-      <section className="card">
-        <div className="page-head">
-          <h2>Attendance records</h2>
+              ) : location &&
+                !['Remote', 'Business travel'].includes(
+                  locations.data?.find((s) => s.id === location)?.kind ?? '',
+                ) ? (
+                <>
+                  <label>
+                    Current on-site code
+                    <input
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={8}
+                    />
+                  </label>
+                  <small>
+                    This checks your location at clock-in; it does not prove continuous presence.
+                    Your device location must be accurate to 50 metres and fully inside HR’s
+                    configured workplace boundary.
+                  </small>
+                </>
+              ) : (
+                <p>Remote attendance is unverified until independently reviewed.</p>
+              )}
+            </div>
+          )}
+          <button
+            className="primary"
+            disabled={busy || current.loading || !session.employeeId || (!own && !location)}
+            onClick={clock}
+          >
+            {busy ? 'Recording…' : own ? 'Clock out' : 'Clock in'}
+          </button>
+          {!session.employeeId && (
+            <p>Ask an administrator to link your account to an employee record.</p>
+          )}
+          {feedback && <p role="status">{feedback}</p>}
+          <Loading
+            error={locations.error || current.error}
+            loading={locations.loading || current.loading}
+          />
+        </section>
+      )}
+
+      {(!staffWorkspace || section === 'records' || section === 'requests') && (
+        <div className="register-date-toolbar">
           <div className="app-date-filter">
             <label>
               From
               <input
                 type="date"
                 value={range.from}
-                onChange={(e) => setRange({ ...range, from: e.target.value })}
+                max={range.to}
+                onChange={(e) =>
+                  e.target.value &&
+                  e.target.value <= range.to &&
+                  setRange({ ...range, from: e.target.value })
+                }
               />
             </label>
             <label>
@@ -267,156 +337,180 @@ export function AttendancePage({ session }: { session: Session }) {
               <input
                 type="date"
                 value={range.to}
-                onChange={(e) => setRange({ ...range, to: e.target.value })}
+                min={range.from}
+                onChange={(e) =>
+                  e.target.value &&
+                  e.target.value >= range.from &&
+                  setRange({ ...range, to: e.target.value })
+                }
               />
             </label>
           </div>
         </div>
-        <Loading error={records.error} loading={records.loading} />
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Employee</th>
-                <th>Date</th>
-                <th>Clock in / out</th>
-                <th>Presence evidence</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {records.data?.items.map((row) => (
-                <tr key={row.id}>
-                  <td>{name(row.employeeId)}</td>
-                  <td>{row.date}</td>
-                  <td>
-                    {new Date(row.start).toLocaleTimeString()} —{' '}
-                    {row.end ? new Date(row.end).toLocaleTimeString() : 'Open'}
-                  </td>
-                  <td>
-                    {row.evidence}
-                    <small>{row.exceptionReason}</small>
-                  </td>
-                  <td>
-                    {row.status}
-                    {can(session, 'Attendance.Review') &&
-                      row.status === 'Pending review' &&
-                      row.employeeId !== session.employeeId && (
-                        <ActionForm
-                          submit="Record decision"
-                          onSave={async (data) => {
-                            await api('/attendance/' + row.id + '/review', 'POST', {
-                              status: field(data, 'status'),
-                              note: field(data, 'note'),
-                              concurrencyStamp: row.concurrencyStamp,
-                            });
-                            reload();
-                          }}
-                        >
-                          <label>
-                            Decision
-                            <select name="status">
-                              <option>Approved</option>
-                              <option>Rejected</option>
-                            </select>
-                          </label>
-                          <TextField name="note" label="Review reason" />
-                        </ActionForm>
-                      )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {records.data?.totalCount === 0 && <Empty>No attendance in this date range.</Empty>}
-        {(records.data?.totalCount ?? 0) > 200 && (
-          <p>Showing the first 200 records. Narrow the date range.</p>
-        )}
-      </section>
-      <section className="card">
-        <h2>Corrections & overtime</h2>
-        <Loading error={requests.error} loading={requests.loading} />
-        {requests.data?.map((row) => (
-          <div className="app-document" key={row.id}>
-            <div>
-              <strong>
-                {name(row.employeeId)} · {row.kind}
-              </strong>
-              <p>
-                {row.date} · {row.reason} · {row.status}
-              </p>
-            </div>
-            {can(session, 'Attendance.Review') &&
-              row.status === 'Pending' &&
-              row.employeeId !== session.employeeId && (
-                <ActionForm
-                  submit="Record decision"
-                  onSave={async (data) => {
-                    await api('/attendance/requests/' + row.id + '/review', 'POST', {
-                      status: field(data, 'status'),
-                      note: field(data, 'note'),
-                      concurrencyStamp: row.concurrencyStamp,
-                    });
-                    reload();
-                  }}
-                >
-                  <label>
-                    Decision
-                    <select name="status">
-                      <option>Approved</option>
-                      <option>Rejected</option>
-                    </select>
-                  </label>
-                  <TextField label="Review reason" name="note" />
-                </ActionForm>
-              )}
-          </div>
-        ))}
-        {session.employeeId && (
-          <ActionForm
-            title="Request a correction or overtime"
-            submit="Submit request"
-            onSave={async (data) => {
-              await api('/attendance/requests', 'POST', {
-                kind: field(data, 'kind'),
-                sessionId: field(data, 'sessionId'),
-                date: field(data, 'date'),
-                start: new Date(field(data, 'start')).toISOString(),
-                end: new Date(field(data, 'end')).toISOString(),
-                reason: field(data, 'reason'),
-              });
-              reload();
-            }}
-          >
-            <label>
-              Request
-              <select name="kind">
-                <option>Correction</option>
-                <option>Overtime</option>
-              </select>
-            </label>
-            <label>
-              Work session
-              <select name="sessionId" required>
-                <option value="">Choose your session</option>
-                {records.data?.items
-                  .filter((r) => r.employeeId === session.employeeId)
-                  .map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.date} · {r.status}
-                    </option>
+      )}
+      {(!staffWorkspace || section === 'records') && (
+        <section className="card">
+          <h2>Attendance records</h2>
+          <Loading error={records.error} loading={records.loading} />
+          {!!records.data?.items.length && (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Date</th>
+                    <th>Clock in / out</th>
+                    <th>Presence evidence</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {records.data?.items.map((row) => (
+                    <tr key={row.id}>
+                      <td>{name(row.employeeId)}</td>
+                      <td>{row.date}</td>
+                      <td>
+                        {new Date(row.start).toLocaleTimeString()} —{' '}
+                        {row.end ? new Date(row.end).toLocaleTimeString() : 'Open'}
+                      </td>
+                      <td>
+                        {row.evidence}
+                        <small>{row.exceptionReason}</small>
+                      </td>
+                      <td>
+                        {row.status}
+                        {can(session, 'Attendance.Review') &&
+                          row.status === 'Pending review' &&
+                          row.employeeId !== session.employeeId && (
+                            <details className="register-review">
+                              <summary>Review exception</summary>
+                              <ActionForm
+                                submit="Record decision"
+                                onSave={async (data) => {
+                                  await api('/attendance/' + row.id + '/review', 'POST', {
+                                    status: field(data, 'status'),
+                                    note: field(data, 'note'),
+                                    concurrencyStamp: row.concurrencyStamp,
+                                  });
+                                  reload();
+                                }}
+                              >
+                                <label>
+                                  Decision
+                                  <select name="status">
+                                    <option>Approved</option>
+                                    <option>Rejected</option>
+                                  </select>
+                                </label>
+                                <TextField name="note" label="Review reason" />
+                              </ActionForm>
+                            </details>
+                          )}
+                      </td>
+                    </tr>
                   ))}
-              </select>
-            </label>
-            <TextField name="date" label="Work date" type="date" />
-            <TextField name="start" label="Correct start / overtime start" type="datetime-local" />
-            <TextField name="end" label="Correct end / overtime end" type="datetime-local" />
-            <TextField name="reason" label="Reason" />
-          </ActionForm>
-        )}
-      </section>
-      {can(session, 'Attendance.Configure') && (
+                </tbody>
+              </table>
+            </div>
+          )}
+          {records.data?.totalCount === 0 && <Empty>No attendance in this date range.</Empty>}
+          {(records.data?.totalCount ?? 0) > 200 && (
+            <p>Showing the first 200 records. Narrow the date range.</p>
+          )}
+        </section>
+      )}
+      {(!staffWorkspace || section === 'requests') && (
+        <section className="card">
+          <h2>Corrections & overtime</h2>
+          <Loading error={requests.error} loading={requests.loading} />
+          {requests.data?.length === 0 && (
+            <Empty>No correction or overtime requests in this date range.</Empty>
+          )}
+          {requests.data?.map((row) => (
+            <div className="app-document" key={row.id}>
+              <div>
+                <strong>
+                  {name(row.employeeId)} · {row.kind}
+                </strong>
+                <p>
+                  {row.date} · {row.reason} · {row.status}
+                </p>
+              </div>
+              {can(session, 'Attendance.Review') &&
+                row.status === 'Pending' &&
+                row.employeeId !== session.employeeId && (
+                  <ActionForm
+                    submit="Record decision"
+                    onSave={async (data) => {
+                      await api('/attendance/requests/' + row.id + '/review', 'POST', {
+                        status: field(data, 'status'),
+                        note: field(data, 'note'),
+                        concurrencyStamp: row.concurrencyStamp,
+                      });
+                      reload();
+                    }}
+                  >
+                    <label>
+                      Decision
+                      <select name="status">
+                        <option>Approved</option>
+                        <option>Rejected</option>
+                      </select>
+                    </label>
+                    <TextField label="Review reason" name="note" />
+                  </ActionForm>
+                )}
+            </div>
+          ))}
+          {session.employeeId && (
+            <ActionForm
+              title="Request a correction or overtime"
+              submit="Submit request"
+              onSave={async (data) => {
+                await api('/attendance/requests', 'POST', {
+                  kind: field(data, 'kind'),
+                  sessionId: field(data, 'sessionId'),
+                  date: field(data, 'date'),
+                  start: new Date(field(data, 'start')).toISOString(),
+                  end: new Date(field(data, 'end')).toISOString(),
+                  reason: field(data, 'reason'),
+                });
+                reload();
+              }}
+            >
+              <label>
+                Request
+                <select name="kind">
+                  <option>Correction</option>
+                  <option>Overtime</option>
+                </select>
+              </label>
+              <label>
+                Work session
+                <select name="sessionId" required>
+                  <option value="">Choose your session</option>
+                  {records.data?.items
+                    .filter((r) => r.employeeId === session.employeeId)
+                    .map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.date} · {r.status}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <TextField name="date" label="Work date" type="date" />
+              <TextField
+                name="start"
+                label="Correct start / overtime start"
+                type="datetime-local"
+              />
+              <TextField name="end" label="Correct end / overtime end" type="datetime-local" />
+              <TextField name="reason" label="Reason" />
+            </ActionForm>
+          )}
+        </section>
+      )}
+      {canConfigure && section === 'setup' && (
         <>
           <section className="card">
             <h2>Work locations & verification</h2>
@@ -595,5 +689,201 @@ export function AttendancePage({ session }: { session: Session }) {
         </>
       )}
     </>
+  );
+}
+
+type DailyRegisterRow = {
+  employeeId: string;
+  employeeName: string;
+  employeeNumber: string;
+  status: string;
+  firstClockIn: string | null;
+  lastClockOut: string | null;
+  location: string | null;
+  presenceEvidence: string | null;
+  lateMinutes: number | null;
+  openSession: boolean;
+};
+
+const dailyPageSize = 25;
+const registerTime = new Intl.DateTimeFormat('en-ZA', {
+  timeStyle: 'short',
+  timeZone: 'Africa/Johannesburg',
+});
+
+function dailyRegisterPath(day: string, offset: number, size: number) {
+  return (
+    '/attendance/daily-register?date=' + day + '&skipCount=' + offset + '&maxResultCount=' + size
+  );
+}
+
+function DailyRegister() {
+  const [day, setDay] = useState(today);
+  const [offset, setOffset] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const roster = useApi<Page<DailyRegisterRow>>(dailyRegisterPath(day, offset, dailyPageSize));
+  const rows = roster.data?.items ?? [];
+  const total = roster.data?.totalCount ?? 0;
+  const time = (value: string | null) => (value ? registerTime.format(new Date(value)) : '—');
+
+  async function exportRoster() {
+    setExporting(true);
+    setExportError('');
+    try {
+      const headings = [
+        'Employee',
+        'Number',
+        'Date',
+        'Status',
+        'First clock-in',
+        'Last clock-out',
+        'Location',
+        'Presence evidence',
+        'Late minutes beyond grace',
+      ];
+      const lines = [headings];
+      const exportSize = 200;
+      let skip = 0;
+      while (true) {
+        const page = await api<Page<DailyRegisterRow>>(dailyRegisterPath(day, skip, exportSize));
+        for (const row of page.items) {
+          lines.push([
+            row.employeeName,
+            row.employeeNumber,
+            day,
+            row.status,
+            row.firstClockIn ?? '',
+            row.lastClockOut ?? '',
+            row.location ?? '',
+            row.presenceEvidence ?? '',
+            row.lateMinutes?.toString() ?? '',
+          ]);
+        }
+        skip += page.items.length;
+        if (!page.items.length || skip >= page.totalCount) break;
+      }
+
+      // Prevent spreadsheet applications from treating employee-controlled values as formulas.
+      const csv = lines
+        .map((line) =>
+          line
+            .map((cell) => {
+              const safe = /^[\s]*[=+@-]|^[\t\r\n]/.test(cell) ? "'" + cell : cell;
+              return '"' + safe.replaceAll('"', '""') + '"';
+            })
+            .join(','),
+        )
+        .join('\r\n');
+      const url = URL.createObjectURL(
+        new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'matahr-daily-roster-' + day + '.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setExportError(message(error));
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <section className="card daily-register">
+      <header>
+        <div>
+          <h2>Daily roster</h2>
+          <p>A missing clock entry is listed as “No record”.</p>
+        </div>
+        <div className="daily-register-actions">
+          <label>
+            Work date
+            <input
+              type="date"
+              max={today()}
+              value={day}
+              disabled={exporting}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value && value <= today()) {
+                  setDay(value);
+                  setOffset(0);
+                  setExportError('');
+                }
+              }}
+            />
+          </label>
+          <button
+            className="secondary"
+            type="button"
+            disabled={!total || exporting}
+            onClick={() => void exportRoster()}
+          >
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </button>
+        </div>
+      </header>
+      <Loading error={roster.error || exportError} loading={roster.loading} />
+      {roster.data && !rows.length && <Empty>No employees were active on this date.</Empty>}
+      {rows.length > 0 && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Employee</th>
+                <th scope="col">Status</th>
+                <th scope="col">Clock in / out</th>
+                <th scope="col">First clock-in location</th>
+                <th scope="col">Presence evidence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.employeeId}>
+                  <td>
+                    <strong>{row.employeeName}</strong>
+                    <small>{row.employeeNumber}</small>
+                  </td>
+                  <td>
+                    {row.status}
+                    {!!row.lateMinutes && <small>{row.lateMinutes} min beyond grace</small>}
+                  </td>
+                  <td>
+                    {time(row.firstClockIn)} / {time(row.lastClockOut)}
+                  </td>
+                  <td>{row.location ?? '—'}</td>
+                  <td>{row.presenceEvidence ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {total > dailyPageSize && (
+        <div className="form-actions">
+          <button
+            className="secondary"
+            type="button"
+            disabled={!offset}
+            onClick={() => setOffset(offset - dailyPageSize)}
+          >
+            Previous
+          </button>
+          <span>
+            {offset + 1}–{offset + rows.length} of {total}
+          </span>
+          <button
+            className="secondary"
+            type="button"
+            disabled={offset + dailyPageSize >= total}
+            onClick={() => setOffset(offset + dailyPageSize)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

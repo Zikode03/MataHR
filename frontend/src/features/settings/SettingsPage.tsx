@@ -1,7 +1,8 @@
+import { LetterheadSettingsPanel } from './LetterheadSettingsPanel';
 import { useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { Building2, ShieldCheck, Monitor, Plug, ArrowUpRight, KeyRound } from 'lucide-react';
-import {api,can,type Session} from '../../shared/api';
+import { api, can, type Session } from '../../shared/api';
 
 import { ActionForm, TextField } from '../../shared/ui';
 
@@ -20,7 +21,14 @@ export function SettingsPage({ session, onPasswordChanged }: Props) {
       return 'comfortable';
     }
   });
-  const current = ['general', 'security', 'appearance', 'connections'].includes(section)
+  const manageLetterheads = session.roles.includes('HR') && can(session, 'People.Write');
+  const current = [
+    'general',
+    'security',
+    'appearance',
+    'connections',
+    ...(manageLetterheads ? ['letterheads'] : []),
+  ].includes(section)
     ? section
     : 'general';
   return (
@@ -58,6 +66,16 @@ export function SettingsPage({ session, onPasswordChanged }: Props) {
               description: 'Services and integrations',
               icon: Plug,
             },
+            ...(manageLetterheads
+              ? [
+                  {
+                    key: 'letterheads',
+                    label: 'Letterheads',
+                    description: 'Appointment letter branding',
+                    icon: Building2,
+                  },
+                ]
+              : []),
           ].map((item) => (
             <NavLink key={item.key} to={'/settings/' + item.key} aria-label={item.label}>
               <item.icon size={19} />
@@ -69,6 +87,7 @@ export function SettingsPage({ session, onPasswordChanged }: Props) {
           ))}
         </nav>
         <div className="workspace-settings-content">
+          {current === 'letterheads' && <LetterheadSettingsPanel />}
           {current === 'general' && (
             <>
               <section className="settings-v2-panel">

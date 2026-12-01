@@ -1,0 +1,135 @@
+.organisation-directory {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.organisation-directory > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.organisation-directory h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.organisation-directory h2 small {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f0f2f5;
+  color: var(--muted);
+}
+
+.organisation-directory > header button,
+.organisation-directory-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.organisation-directory-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.organisation-directory-name svg {
+  flex: none;
+  color: var(--brand);
+}
+
+.org-page .organisation-directory .table-wrap table {
+  min-width: 0;
+  margin: 0;
+  white-space: normal;
+}
+
+.organisation-directory :is(th, td) {
+  padding: 11px 18px;
+  overflow-wrap: anywhere;
+}
+
+.organisation-directory tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.organisation-directory-editor,
+.organisation-directory-empty,
+.organisation-directory-note {
+  padding: 12px 18px;
+}
+
+.organisation-directory-editor {
+  border-bottom: 1px solid var(--line);
+}
+
+.organisation-directory-note {
+  margin: 0;
+}
+
+.organisation-directory-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  margin: 0;
+}
+
+.organisation-directory-filter input {
+  width: 18px;
+  margin: 0;
+  accent-color: var(--brand);
+}
+
+.organisation-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #eaedf1;
+}
+
+.organisation-section-nav button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #475264;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.organisation-section-nav button:hover {
+  background: #f7f8fa;
+}
+
+.organisation-section-nav button[aria-pressed='true'] {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--brand);
+  box-shadow: 0 1px 2px #20263712;
+}
+
+.organisation-section-nav button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}

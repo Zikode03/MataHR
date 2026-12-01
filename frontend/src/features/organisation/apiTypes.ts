@@ -8,7 +8,7 @@ export type OrganisationPerson = {
   concurrencyStamp: string;
 };
 export type Structure = {
-  branches: { id: string; name: string }[];
+  branches: { id: string; name: string; location: string | null }[];
   departments: { id: string; branchId: string; name: string }[];
   positions: { id: string; departmentId: string; name: string }[];
   employees: OrganisationPerson[];
